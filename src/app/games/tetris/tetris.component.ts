@@ -75,7 +75,7 @@ import { createTetrisGame, type TetrisGame, type TetrisSnapshot } from './game';
         </table>
         <h4>Arcade-wide</h4>
         <table>
-          <tr><td><kbd>0</kbd> – <kbd>5</kbd></td><td>Home, Pac-Man, Tetris, Snake, Termo, Bricks</td></tr>
+          <tr><td><kbd>0</kbd> – <kbd>6</kbd></td><td>Home, Pac-Man, Tetris, Snake, Termo, Bricks, Long Haul</td></tr>
           <tr><td><kbd>\\</kbd></td><td>Toggle arcade mode (fullscreen board)</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Pause; press again to quit to home</td></tr>
           <tr><td><kbd>M</kbd></td><td>Mute / unmute sound effects</td></tr>

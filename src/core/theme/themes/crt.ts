@@ -1,4 +1,28 @@
-import type { Theme } from '../theme';
+import type { LonghaulPhaseColors, LonghaulPhaseId, Theme } from '../theme';
+import { NYX_LONGHAUL_PHASES } from './nyx';
+
+/** Map any #rrggbb to the phosphor axis by its relative luminance. */
+function phosphor(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const to2 = (v: number): string =>
+    Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0');
+  return `#${to2(l * 0.5)}${to2(Math.min(1, l * 1.15 + 0.02))}${to2(l * 0.5)}`;
+}
+
+function phosphorPhases(): Record<LonghaulPhaseId, LonghaulPhaseColors> {
+  const out = {} as Record<LonghaulPhaseId, LonghaulPhaseColors>;
+  for (const id of Object.keys(NYX_LONGHAUL_PHASES) as LonghaulPhaseId[]) {
+    const src = NYX_LONGHAUL_PHASES[id];
+    const mapped = {} as Record<keyof LonghaulPhaseColors, string>;
+    for (const k of Object.keys(src) as (keyof LonghaulPhaseColors)[]) mapped[k] = phosphor(src[k]);
+    out[id] = mapped;
+  }
+  return out;
+}
 
 /**
  * CRT — green-on-black phosphor monitor. Deliberately monochrome-ish:
@@ -135,6 +159,29 @@ export const CRT_THEME: Theme = {
       overlayBg: 'rgba(0, 20, 0, 0.75)',
       overlayDanger: P_HI,
       pauseAccent: P_MID,
+    },
+    longhaul: {
+      bg: P_BG,
+      hudBg: '#050f05',
+      hudBorder: P_BORDER,
+      hudFg: P_MID,
+      hudDim: P_DIM,
+      hudValue: P_HI,
+      hudWarn: '#c8c400',
+      hudGood: P_HI,
+      overlayBg: 'rgba(0, 20, 0, 0.78)',
+      overlayFg: P_HI,
+      overlayDim: P_DIM,
+      overlayDanger: P_HI,
+      pauseAccent: P_MID,
+      player: P_HI,
+      playerTrim: P_MID,
+      rivals: [P_MID, P_DIM, '#c8c400', '#5fdc5f'],
+      tyre: '#021002',
+      taillight: '#c8ffc8',
+      headlight: 'rgba(136, 255, 136, 0.12)',
+      snow: 'rgba(136, 255, 136, 0.8)',
+      phases: phosphorPhases(),
     },
   },
 };

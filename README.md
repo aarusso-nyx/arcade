@@ -1,6 +1,7 @@
 # NYX Arcade
 
-Five classic games — Pac-Man, Tetris, Snake, Termo (a pt-BR Wordle), and Bricks —
+Six games — Pac-Man, Tetris, Snake, Termo (a pt-BR Wordle), Bricks, and Long Haul (an
+original day-to-night endurance racer) —
 built as a routed Angular 20 single-page app.
 
 Play live: **<https://aarusso-nyx.github.io/arcade/>**
@@ -25,7 +26,7 @@ in agentic coding workflows, look at:
 
 - Angular 20 (standalone components, signals)
 - `@angular/build` (Vite under the hood) + TypeScript 5.9
-- Canvas 2D for the three real-time games, DOM for Termo
+- Canvas 2D for the real-time games (Long Haul uses segment-projection pseudo-3D), DOM for Termo
 - Deployed via GitHub Actions to GitHub Pages
 
 ## Scripts

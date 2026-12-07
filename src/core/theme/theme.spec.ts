@@ -27,6 +27,8 @@ interface PaletteKeys {
   readonly pacman: readonly string[];
   readonly termo: readonly string[];
   readonly bricks: readonly string[];
+  readonly longhaul: readonly string[];
+  readonly longhaulPhases: readonly string[];
   readonly css: readonly string[];
 }
 
@@ -38,6 +40,10 @@ function collectPaletteKeys(t: Theme): PaletteKeys {
     pacman: Object.keys(t.games.pacman).sort(),
     termo: Object.keys(t.games.termo).sort(),
     bricks: Object.keys(t.games.bricks).sort(),
+    longhaul: Object.keys(t.games.longhaul).sort(),
+    longhaulPhases: Object.entries(t.games.longhaul.phases)
+      .map(([id, c]) => `${id}:${Object.keys(c).sort().join(',')}`)
+      .sort(),
     css: Object.keys(t.css).sort(),
   };
 }
@@ -69,6 +75,15 @@ describe('theme registry', () => {
       expect(keys.pacman).withContext(`${theme.id}.pacman`).toEqual(reference.pacman);
       expect(keys.termo).withContext(`${theme.id}.termo`).toEqual(reference.termo);
       expect(keys.bricks).withContext(`${theme.id}.bricks`).toEqual(reference.bricks);
+      expect(keys.longhaul).withContext(`${theme.id}.longhaul`).toEqual(reference.longhaul);
+      expect(keys.longhaulPhases)
+        .withContext(`${theme.id}.longhaul.phases`)
+        .toEqual(reference.longhaulPhases);
+      for (const c of Object.values(theme.games.longhaul.phases)) {
+        for (const v of Object.values(c)) {
+          expect(v).withContext(`${theme.id}.longhaul phase colour`).toMatch(/^#[0-9a-f]{6}$/i);
+        }
+      }
       // CSS keys are allowed to add extras but must at minimum cover the
       // NYX brand vars the rest of the app relies on. Assert the intersection.
       const required = reference.css;

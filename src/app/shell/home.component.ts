@@ -13,9 +13,10 @@ import { TetrisPreviewComponent } from './previews/tetris-preview';
 import { SnakePreviewComponent } from './previews/snake-preview';
 import { TermoPreviewComponent } from './previews/termo-preview';
 import { BricksPreviewComponent } from './previews/bricks-preview';
+import { LonghaulPreviewComponent } from './previews/longhaul-preview';
 
 interface GameEntry {
-  readonly slug: 'pacman' | 'tetris' | 'snake' | 'termo' | 'bricks';
+  readonly slug: 'pacman' | 'tetris' | 'snake' | 'termo' | 'bricks' | 'longhaul';
   readonly name: string;
   readonly tagline: string;
 }
@@ -26,6 +27,7 @@ const GAMES: readonly GameEntry[] = [
   { slug: 'snake', name: 'Snake', tagline: 'Grow longer with each apple; do not bite your tail.' },
   { slug: 'termo', name: 'Termo', tagline: 'Guess the five-letter word in six tries.' },
   { slug: 'bricks', name: 'Bricks', tagline: 'Break the wall; keep the ball alive.' },
+  { slug: 'longhaul', name: 'Long Haul', tagline: 'Race dawn to dawn; pass your quota before nightfall ends.' },
 ];
 
 @Component({
@@ -37,6 +39,7 @@ const GAMES: readonly GameEntry[] = [
     SnakePreviewComponent,
     TermoPreviewComponent,
     BricksPreviewComponent,
+    LonghaulPreviewComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -46,7 +49,7 @@ const GAMES: readonly GameEntry[] = [
         <div>
           <h1 class="pixel">NYX Arcade</h1>
           <p class="tagline">
-            Five classic games as a worked example of AI-agentic coding.
+            Six classic-style games as a worked example of AI-agentic coding.
           </p>
         </div>
       </header>
@@ -61,6 +64,7 @@ const GAMES: readonly GameEntry[] = [
                   @case ('snake')  { <app-snake-preview /> }
                   @case ('termo')  { <app-termo-preview /> }
                   @case ('bricks') { <app-bricks-preview /> }
+                  @case ('longhaul') { <app-longhaul-preview /> }
                 }
               </span>
               <span class="body">
@@ -96,7 +100,7 @@ const GAMES: readonly GameEntry[] = [
           </label>
         </div>
         <table>
-          <tr><td><kbd>0</kbd> – <kbd>5</kbd></td><td>Jump between home, Pac-Man, Tetris, Snake, Termo, Bricks from any screen</td></tr>
+          <tr><td><kbd>0</kbd> – <kbd>6</kbd></td><td>Jump between home, Pac-Man, Tetris, Snake, Termo, Bricks, Long Haul from any screen</td></tr>
           <tr><td><kbd>H</kbd> / <kbd>?</kbd></td><td>In-game instructions dialog</td></tr>
           <tr><td><kbd>C</kbd></td><td>Credits dialog (in Tetris/Termo use Shift+C since C is used in-game)</td></tr>
           <tr><td><kbd>\\</kbd></td><td>Toggle arcade mode (fullscreen board, hides chrome)</td></tr>
@@ -170,7 +174,8 @@ const GAMES: readonly GameEntry[] = [
     .preview app-tetris-preview,
     .preview app-snake-preview,
     .preview app-termo-preview,
-    .preview app-bricks-preview {
+    .preview app-bricks-preview,
+    .preview app-longhaul-preview {
       display: block;
       width: 100%;
       height: 100%;

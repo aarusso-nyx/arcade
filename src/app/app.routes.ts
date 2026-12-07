@@ -12,6 +12,8 @@ const tetris = () => import('./games/tetris/tetris.component').then((m) => m.Tet
 const snake = () => import('./games/snake/snake.component').then((m) => m.SnakeComponent);
 const termo = () => import('./games/termo/termo.component').then((m) => m.TermoComponent);
 const bricks = () => import('./games/bricks/bricks.component').then((m) => m.BricksComponent);
+const longhaul = () =>
+  import('./games/longhaul/longhaul.component').then((m) => m.LonghaulComponent);
 
 export const routes: Routes = [
   {
@@ -31,5 +33,7 @@ export const routes: Routes = [
   { path: 'termo/archive', loadComponent: termo, data: { help: false, archive: true } },
   { path: 'bricks', loadComponent: bricks, data: { help: false } },
   { path: 'bricks/help', loadComponent: bricks, data: { help: true } },
+  { path: 'longhaul', loadComponent: longhaul, data: { help: false } },
+  { path: 'longhaul/help', loadComponent: longhaul, data: { help: true } },
   { path: '**', redirectTo: '' },
 ];
