@@ -9,5 +9,6 @@ export const LONGHAUL_SFX: Record<string, Sound> = {
   offroad:   { frequencies: [70],                    durationMs: 50,  wave: 'sawtooth', gain: 0.08 },
   quota:     { frequencies: [660, 880, 990, 1320],   durationMs: 420, wave: 'square',   gain: 0.2 },
   day:       { frequencies: [523, 659, 784, 1047, 1319], durationMs: 650, wave: 'triangle', gain: 0.24 },
+  warning:   { frequencies: [1200],                  durationMs: 70,  wave: 'square',   gain: 0.14 },
   gameover:  { frequencies: [392, 330, 262, 196],    durationMs: 700, wave: 'sawtooth', gain: 0.22 },
 };

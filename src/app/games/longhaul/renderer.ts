@@ -8,11 +8,13 @@ import { cameraDepth, DEFAULT_CONFIG, playerZOffset, type LonghaulConfig } from 
 import {
   dayFraction,
   dominantPhase,
+  hasTrophy,
   phaseAt,
   phaseEffects,
   remainingToday,
   speedKmh,
 } from './state';
+import { gearFor } from './soundtrack';
 import { heightAt } from './track';
 import type { LonghaulState, PhaseSample } from './types';
 
@@ -153,8 +155,8 @@ function drawSky(
 
   // Stars at night, fading with the phase blend.
   const starAlpha =
-    (sample.from.celestial === 'moon' || sample.from.id === 'predawn' ? 1 - sample.k : 0) +
-    (sample.to.celestial === 'moon' || sample.to.id === 'predawn' ? sample.k : 0);
+    (sample.from.celestial === 'moon' ? 1 - sample.k : 0) +
+    (sample.to.celestial === 'moon' ? sample.k : 0);
   if (starAlpha > 0.02) {
     ctx.fillStyle = `rgba(255,255,255,${(0.7 * starAlpha).toFixed(3)})`;
     for (let i = 0; i < 60; i++) {
@@ -555,6 +557,9 @@ function drawDashboard(
   ctx.fillRect(16, top + 64, barW, 6);
   ctx.fillStyle = state.crashTimer > 0 ? p.hudWarn : p.hudGood;
   ctx.fillRect(16, top + 64, (barW * state.speed) / cfg.maxSpeed, 6);
+  ctx.font = `8px ${PIXEL}`;
+  ctx.fillStyle = p.hudDim;
+  ctx.fillText(`G${gearFor(state.speed / cfg.maxSpeed).gear}`, 76, top + 48);
 
   // Odometer
   label('ODOMETER', 134);
@@ -565,6 +570,7 @@ function drawDashboard(
 
   // Day + clock bar coloured by phase
   label(`DAY ${state.day}`, 270);
+  if (hasTrophy(state, cfg)) drawTrophy(ctx, 270 + 70, top + 10, p);
   const clockW = 150;
   const segsY = top + 38;
   for (let i = 0; i < 30; i++) {
@@ -604,6 +610,16 @@ function drawDashboard(
   ctx.fillStyle = p.hudFg;
   ctx.fillText(String(state.score).padStart(6, '0'), w - 14, top + 44);
   ctx.textAlign = 'left';
+}
+
+function drawTrophy(ctx: CanvasRenderingContext2D, x: number, y: number, p: LonghaulPalette): void {
+  ctx.fillStyle = p.hudValue;
+  ctx.fillRect(x, y, 12, 6); // cup
+  ctx.fillRect(x + 2, y + 6, 8, 2);
+  ctx.fillRect(x + 5, y + 8, 2, 3); // stem
+  ctx.fillRect(x + 2, y + 11, 8, 2); // base
+  ctx.fillRect(x - 2, y + 1, 2, 3); // handles
+  ctx.fillRect(x + 12, y + 1, 2, 3);
 }
 
 function drawFlag(ctx: CanvasRenderingContext2D, x: number, y: number, p: LonghaulPalette): void {

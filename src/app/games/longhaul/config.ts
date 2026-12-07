@@ -40,6 +40,8 @@ export interface LonghaulConfig {
   readonly firstDayQuota: number;
   readonly quotaStep: number;
   readonly maxQuota: number;
+  readonly trophyDays: number;
+  readonly warningTicks: number;
   readonly countdownTicks: number;
   readonly bannerTicks: number;
 
@@ -49,6 +51,10 @@ export interface LonghaulConfig {
   /** Rival cruising speed range as a fraction of `maxSpeed`. */
   readonly rivalMinSpeed: number;
   readonly rivalMaxSpeed: number;
+  /** Added to both rival speed bounds per completed day (capped). */
+  readonly rivalSpeedPerDay: number;
+  /** Extra lateral jitter per completed day, in normalised road units. */
+  readonly rivalSpreadPerDay: number;
   /** Car half-width in normalised road units (road edge = ±1). */
   readonly carHalfWidth: number;
   readonly carLength: number;
@@ -79,7 +85,7 @@ export const DEFAULT_CONFIG: LonghaulConfig = {
   trackSeed: 0x10a6,
 
   maxSpeed: 12000, // one segment per tick
-  accel: 12000 / 5.5, // GUESS: ~5.5 s from standstill to top speed
+  accel: 12000 / 3.8, // ESTIMATE: ~3.8 s from standstill to top speed
   braking: 12000 / 1.6,
   coastDecel: 12000 / 9,
   offRoadDecel: 12000 / 1.8,
@@ -88,21 +94,25 @@ export const DEFAULT_CONFIG: LonghaulConfig = {
   centrifugal: 0.32,
   topKmh: 210,
 
-  dayLengthTicks: 150 * 60, // GUESS: a 2.5 minute "day"
-  firstDayQuota: 100, // GUESS: a lane-picking bot nets 107-191 per day
-  quotaStep: 30, // GUESS
-  maxQuota: 250,
+  dayLengthTicks: 210 * 60, // ~3.5 minutes per day, as reported for the original
+  firstDayQuota: 200, // original: 200 cars on day 1 (instruction booklet)
+  quotaStep: 100,
+  maxQuota: 300, // original: 300 cars on every later day
+  trophyDays: 5, // original: a trophy for lasting 5 days or more
+  warningTicks: 10 * 60, // original: a tone warns the day is nearly over (length ESTIMATE)
   countdownTicks: 180,
   bannerTicks: 150,
 
-  rivalCount: 22,
+  rivalCount: 21,
   rivalAheadSegments: 170,
   rivalBehindSegments: 26,
-  rivalMinSpeed: 0.32,
-  rivalMaxSpeed: 0.7,
+  rivalMinSpeed: 0.14,
+  rivalMaxSpeed: 0.34,
+  rivalSpeedPerDay: 0.025, // original: later days bring faster cars...
+  rivalSpreadPerDay: 0.08, // ...spread more widely across the road
   carHalfWidth: 0.17,
   carLength: 320,
-  crashTicks: 50,
+  crashTicks: 40,
 
   pointsPerPass: 10,
   pointsPerBonusPass: 25,
@@ -130,17 +140,18 @@ export interface PhaseSpec {
 }
 
 /**
- * The day cycle. GUESS: proportions chosen so the hard phases (night, fog)
- * come late in each day when the quota pressure is highest.
+ * The day cycle, in the order the original's documentation gives it: sunny
+ * morning, snow, dusk, night, fog, dawn (see docs/longhaul/engineering.md for
+ * sources). No source publishes per-phase durations, so the `start` values
+ * are ESTIMATES that split the ~3.5 minute day.
  */
 export const PHASES: readonly PhaseSpec[] = [
-  { id: 'dawn',    start: 0.0,  visibility: 200, grip: 1,    dark: false, celestial: 'sun',  celestialHeight: 0.15, snowfall: false },
-  { id: 'day',     start: 0.08, visibility: 220, grip: 1,    dark: false, celestial: 'sun',  celestialHeight: 0.7,  snowfall: false },
-  { id: 'snow',    start: 0.3,  visibility: 140, grip: 0.55, dark: false, celestial: 'sun',  celestialHeight: 0.55, snowfall: true },
-  { id: 'dusk',    start: 0.45, visibility: 190, grip: 1,    dark: false, celestial: 'sun',  celestialHeight: 0.08, snowfall: false },
-  { id: 'night',   start: 0.58, visibility: 120, grip: 1,    dark: true,  celestial: 'moon', celestialHeight: 0.6,  snowfall: false },
-  { id: 'fog',     start: 0.78, visibility: 38,  grip: 0.9,  dark: false, celestial: 'none', celestialHeight: 0,    snowfall: false },
-  { id: 'predawn', start: 0.9,  visibility: 150, grip: 1,    dark: true,  celestial: 'none', celestialHeight: 0,    snowfall: false },
+  { id: 'day',   start: 0.0,  visibility: 220, grip: 1,    dark: false, celestial: 'sun',  celestialHeight: 0.7,  snowfall: false },
+  { id: 'snow',  start: 0.24, visibility: 140, grip: 0.55, dark: false, celestial: 'sun',  celestialHeight: 0.5,  snowfall: true },
+  { id: 'dusk',  start: 0.4,  visibility: 190, grip: 1,    dark: false, celestial: 'sun',  celestialHeight: 0.08, snowfall: false },
+  { id: 'night', start: 0.52, visibility: 120, grip: 1,    dark: true,  celestial: 'moon', celestialHeight: 0.6,  snowfall: false },
+  { id: 'fog',   start: 0.74, visibility: 34,  grip: 0.9,  dark: false, celestial: 'none', celestialHeight: 0,    snowfall: false },
+  { id: 'dawn',  start: 0.88, visibility: 200, grip: 1,    dark: false, celestial: 'sun',  celestialHeight: 0.15, snowfall: false },
 ];
 
 /** Fraction of the day over which one phase cross-fades into the next. */

@@ -32,14 +32,29 @@ function emptyEvents(): LonghaulStepEvents {
     gameOver: false,
     countdown: 0,
     phaseChanged: false,
+    timeWarning: false,
   };
 }
 
-const randLane = (rng: RNG): number =>
-  LANE_CENTRES[Math.floor(rng() * LANE_CENTRES.length)] + (rng() - 0.5) * 0.12;
+/** Days of difficulty ramp applied on top of day 1 (capped so traffic stays beatable). */
+const rampDays = (state: LonghaulState): number => Math.min(state.day - 1, 6);
 
-const randSpeed = (rng: RNG, cfg: LonghaulConfig): number =>
-  (cfg.rivalMinSpeed + rng() * (cfg.rivalMaxSpeed - cfg.rivalMinSpeed)) * cfg.maxSpeed;
+function randLane(state: LonghaulState, cfg: LonghaulConfig): number {
+  const jitter = 0.12 + rampDays(state) * cfg.rivalSpreadPerDay;
+  const x = LANE_CENTRES[Math.floor(state.rng() * LANE_CENTRES.length)] + (state.rng() - 0.5) * jitter;
+  return clamp(x, -0.85, 0.85);
+}
+
+/** Rival cruising-speed bounds (fraction of max speed) for the current day. */
+export function rivalSpeedRange(state: LonghaulState, cfg: LonghaulConfig = DEFAULT_CONFIG): [number, number] {
+  const bump = rampDays(state) * cfg.rivalSpeedPerDay;
+  return [Math.min(0.7, cfg.rivalMinSpeed + bump), Math.min(0.85, cfg.rivalMaxSpeed + bump)];
+}
+
+function randSpeed(state: LonghaulState, cfg: LonghaulConfig): number {
+  const [lo, hi] = rivalSpeedRange(state, cfg);
+  return (lo + state.rng() * (hi - lo)) * cfg.maxSpeed;
+}
 
 export function createInitialState(
   cfg: LonghaulConfig = DEFAULT_CONFIG,
@@ -119,6 +134,11 @@ export function remainingToday(state: LonghaulState): number {
   return Math.max(0, state.quota - state.passedToday);
 }
 
+/** True once the player has lasted `trophyDays` full days (the original's trophy). */
+export function hasTrophy(state: LonghaulState, cfg: LonghaulConfig = DEFAULT_CONFIG): boolean {
+  return state.day > cfg.trophyDays;
+}
+
 export function speedKmh(state: LonghaulState, cfg: LonghaulConfig = DEFAULT_CONFIG): number {
   return (state.speed / cfg.maxSpeed) * cfg.topKmh;
 }
@@ -160,8 +180,8 @@ export function dominantPhase(sample: PhaseSample): PhaseSpec {
 // ----- Rivals ---------------------------------------------------------------
 
 function makeRival(id: number, z: number, side: 1 | -1, state: LonghaulState, cfg: LonghaulConfig): Rival {
-  const x = randLane(state.rng);
-  const speed = randSpeed(state.rng, cfg);
+  const x = randLane(state, cfg);
+  const speed = randSpeed(state, cfg);
   return {
     id,
     z,
@@ -201,10 +221,10 @@ function respawn(state: LonghaulState, r: Rival, ahead: boolean, pz: number, cfg
     ? pz + (cfg.rivalAheadSegments + state.rng() * 20) * seg
     : pz - (cfg.rivalBehindSegments + state.rng() * 10) * seg;
   r.z = base;
-  r.x = randLane(state.rng);
-  for (let tries = 0; tries < 3 && crowded(state, r, r.z, r.x, cfg); tries++) r.x = randLane(state.rng);
+  r.x = randLane(state, cfg);
+  for (let tries = 0; tries < 3 && crowded(state, r, r.z, r.x, cfg); tries++) r.x = randLane(state, cfg);
   r.targetX = r.x;
-  r.baseSpeed = randSpeed(state.rng, cfg);
+  r.baseSpeed = randSpeed(state, cfg);
   if (!ahead) {
     // A car arriving from behind must actually be faster than us, or it would
     // sit just outside the view forever.
@@ -232,7 +252,7 @@ function stepRivals(state: LonghaulState, pz: number, dt: number, cfg: LonghaulC
       // Far ahead: occasional lane changes so the traffic feels alive but
       // nothing swerves into you at point-blank range.
       if (--r.laneTimer <= 0) {
-        r.targetX = randLane(state.rng);
+        r.targetX = randLane(state, cfg);
         r.laneTimer = 180 + Math.floor(state.rng() * 420);
       }
     }
@@ -302,7 +322,7 @@ export function stepLonghaul(
   state.speed = clamp(state.speed, 0, cfg.maxSpeed);
 
   // --- Lateral
-  const steer = crashed ? input.steer * 0.25 : input.steer;
+  const steer = crashed ? input.steer * 0.6 : input.steer;
   advance(state, steer, grip, dt, cfg);
 
   // --- Traffic
@@ -314,7 +334,13 @@ export function stepLonghaul(
   for (const r of state.rivals) {
     const rel = r.z - pz;
     if (rel < -cfg.rivalBehindSegments * 1.6 * cfg.segmentLength) respawn(state, r, true, pz, cfg);
-    else if (rel > (cfg.rivalAheadSegments + 40) * cfg.segmentLength) respawn(state, r, false, pz, cfg);
+    else if (rel > (cfg.rivalAheadSegments + 40) * cfg.segmentLength) {
+      // It pulled away while we were slow. Sometimes bring it back from
+      // behind (so being slow gets you passed), otherwise recycle it ahead so
+      // a single crash doesn't flood the road behind us.
+      const behind = state.speed < cfg.maxSpeed * 0.5 && state.rng() < 0.35;
+      respawn(state, r, !behind, pz, cfg);
+    }
   }
 
   // --- Quota and scoring
@@ -330,6 +356,10 @@ export function stepLonghaul(
 
   // --- Clock
   state.dayTicks++;
+  const left = cfg.dayLengthTicks - state.dayTicks;
+  if (!state.quotaMet && left > 0 && left <= cfg.warningTicks && left % 60 === 0) {
+    events.timeWarning = true;
+  }
   if (state.dayTicks >= cfg.dayLengthTicks) {
     if (state.quotaMet) {
       state.passPoints += cfg.dayBonus * state.day;
@@ -358,7 +388,9 @@ export function stepLonghaul(
 function advance(state: LonghaulState, steer: number, grip: number, dt: number, cfg: LonghaulConfig): void {
   const pct = state.speed / cfg.maxSpeed;
   const seg = segmentAt(state.track, playerZ(state, cfg), cfg);
-  const dx = cfg.steerRate * dt * Math.min(1, pct * 1.6);
+  // Steering needs some motion, but keeps useful authority at low speed so a
+  // car slowed by a crash can still pull out from behind the car it hit.
+  const dx = pct <= 0 ? 0 : cfg.steerRate * dt * Math.min(1, 0.45 + pct * 1.2);
   state.playerX += steer * dx * grip;
   // Low grip both weakens steering and strengthens the slide out of a bend.
   state.playerX -= dx * pct * seg.curve * cfg.centrifugal * (2 - grip);
@@ -387,7 +419,7 @@ function resolveCollisions(
     if (r.side === 1) {
       // We ran into the back of it: drop behind and lose most of our speed.
       state.speed = Math.min(state.speed, r.speed * 0.55);
-      state.position = r.z - cfg.carLength - playerZOffset(cfg);
+      state.position = r.z - cfg.carLength * 1.5 - playerZOffset(cfg);
       state.crashTimer = cfg.crashTicks;
       events.crash = true;
     } else {

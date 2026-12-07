@@ -8,6 +8,7 @@ Same split as the other canvas games:
   (`cameraDepth`, `playerZOffset`, `metersPerUnit`, `quotaForDay`).
 - `track.ts`: seeded procedural track (`buildTrack`) and loop-aware lookups
   (`segmentAt`, `heightAt`).
+- `soundtrack.ts`: engine, ambience and music (Web Audio).
 - `state.ts`: pure simulation. `stepLonghaul(state, input, cfg)` advances one
   60 Hz tick and returns a `LonghaulStepEvents` record for audio/UI.
 - `renderer.ts`: canvas-only drawing: sky and parallax ridges, road
@@ -55,20 +56,76 @@ come from the active theme (`theme.games.longhaul.phases`), so every phase
 colour must be `#rrggbb`. The CRT theme derives its phases from NYX by
 luminance (`phosphor()` in `themes/crt.ts`).
 
-## Tuning Still Marked as Guesses
+## Original Timings and Counts
 
-`firstDayQuota` (100), `quotaStep` (30), `dayLengthTicks` (150 s), the phase
-proportions, `accel`, and the 2 ms perf budget (vs 1 ms for Bricks: the road
-is ~220 polygons per frame). A greedy lane-picking bot with perfect vision
-nets 107–191 passes per day on three seeds, so the day-1 quota sits near the
-bottom of that range.
+Long Haul follows the counts and timings documented for Activision's *Enduro*
+(1983). Its mechanics follow the original; its name, art, cars, palette and
+music are its own.
+
+| Rule | Value used | Source |
+| --- | --- | --- |
+| Cars to pass, day 1 | 200 | Instruction booklet ([AtariOnline scan][manual]; [Wikipedia][wiki], citing the booklet) |
+| Cars to pass, every later day | 300 | Same |
+| Game over | Quota unmet when the day ends | Instruction booklet |
+| Quota met | Flags on the dashboard; further passes still count | Instruction booklet; four waving flags per [ActivisionPatches][patches] |
+| Being passed | Puts a car back on the counter | Instruction booklet ("each car passed reduces the counter") with the symmetric rule |
+| Night | Only tail-lights of cars ahead are visible | Instruction booklet; [Wikipedia][wiki] |
+| Ice / fog | Ice reduces steering response; fog reduces reaction time | Instruction booklet |
+| Later days | Faster cars, spread more widely across the road | Instruction booklet |
+| Trophy | After lasting 5 days | Instruction booklet; [Memória BIT][memoriabit] |
+| Phase order | Sunny morning, snow, dusk, night, fog, dawn | [ActivisionPatches strategy guide][patches] |
+| Day length | ~3.5 minutes (210 s) | [Grokipedia][grok] (secondary, no primary source found) |
+| End-of-day warning | A tone near the end of the day | [ActivisionPatches][patches] |
+
+[manual]: https://atarionline.org/wp-content/uploads/2021/11/enduro-1983-activision-atari-2600-game-instrcutions-manual.pdf
+[wiki]: https://en.wikipedia.org/wiki/Enduro_(video_game)
+[patches]: https://www.activisionpatches.com/enduro-by-activision-tips-tricks-hints-and-strategies/
+[memoriabit]: https://www.memoriabit.com.br/en/enduro-atari-2600/
+[grok]: https://grokipedia.com/page/Enduro_(video_game)
+
+**Estimates, not sourced.** No source found gives the length of each phase,
+so `PHASES` splits the 210 s day as: day 24% (50 s), snow 16% (34 s), dusk 12%
+(25 s), night 22% (46 s), fog 14% (29 s), dawn 12% (25 s). The warning tone
+starts 10 s before the end (one beep per second). Acceleration (~3.8 s to top
+speed), rival speeds and traffic density were tuned so the original quotas
+are reachable, see below. A measurement against the original in an emulator
+would replace these estimates.
+
+## Balance
+
+`balance.spec.ts` drives a full day with a lane-picking bot that has perfect
+vision. With 21 rivals cruising at 14–34% of top speed (+2.5 points per day,
+up to day 7) it nets ~300 on day 1 (quota 200) and 269–340 on later days
+(quota 300) across seeds 1–3: hard but beatable. The first tuning pass (50+
+rivals) walled off the road and the bot crashed every 3–5 s; also, steering
+authority at low speed was raised so a car slowed by a crash can pull out from
+behind the car it hit.
+
+## Sound
+
+`soundtrack.ts` owns a second AudioContext (the shared `core/audio` plays only
+one-shot SFX), unlocked on the first key press or pointer press and
+suspended while the tab is hidden. It follows the arcade mute (`M`); `N`
+toggles the music alone (persisted as `arcade.longhaul.music`).
+
+- **Engine**: sawtooth + square sub-octave through a resonant lowpass. Five
+  automatic gears (`GEAR_TOPS`); rpm drops at each shift and the level dips
+  briefly. Off-road adds a rough modulation.
+- **Ambience**: looped noise through a bandpass (wind/road, rises with speed,
+  louder off-road), a highpass "crunch" weighted by the snow phase, cricket
+  chirps weighted by night, and a shared lowpass that closes in fog.
+- **Music**: "Overnight", an original 4-bar A-minor loop (i–VI–III–VII) in
+  eighth notes at 132 bpm, square lead over a triangle bass, scheduled with a
+  150 ms lookahead. Louder on title and game-over screens, quieter while
+  racing; night and fog thin it to bass plus a sparse lead.
+- **SFX** (core audio): countdown, pass, overtaken, crash, off-road, quota,
+  day, warning, game over.
 
 ## Not Yet Done
 
-- No continuous engine sound (the shared audio module only plays one-shot
-  SFX); passes, crashes and countdown have sounds.
-- No replay support or gamepad.
-- Roadside scenery sprites (posts, trees, signs) are not drawn yet.
+- Roadside scenery sprites (posts, trees, signs).
+- Replay support and gamepad.
+- Odometer in km (the original shows miles).
 
 ## Verification
 
@@ -78,3 +135,5 @@ bottom of that range.
   crash without a phantom pass, day clear and game over, pause, determinism,
   phase coverage and blending.
 - `perf.spec.ts`: tick + render under 2 ms mean.
+- `balance.spec.ts`: the original quotas stay reachable for the bot.
+- `soundtrack.spec.ts`: gear/rpm mapping, note frequencies, theme shape.
