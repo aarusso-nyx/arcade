@@ -93,4 +93,6 @@ export interface LonghaulStepEvents {
   /** 1 = countdown beep, 2 = "go". */
   countdown: 0 | 1 | 2;
   phaseChanged: boolean;
+  /** Once per second in the last stretch of a day while the quota is unmet. */
+  timeWarning: boolean;
 }

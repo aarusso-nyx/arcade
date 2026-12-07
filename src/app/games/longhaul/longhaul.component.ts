@@ -39,15 +39,15 @@ import { createLonghaulGame, type LonghaulGame, type LonghaulSnapshot } from './
       <div #host class="host"></div>
       <p class="hint">
         &uarr; / W accelerate &middot; &darr; / S brake &middot; &larr; &rarr; / A D steer &middot;
-        Space pause &middot; Enter start/retry &middot; Esc pause/quit &middot; M mute &middot; H help
+        Space pause &middot; Enter start/retry &middot; Esc pause/quit &middot; M mute &middot; N music &middot; H help
         &middot; C credits &middot; \\ fullscreen &middot; 0-6 navigate
       </p>
       <app-help-dialog [(open)]="helpOpen" title="Long Haul">
         <h4>Goal</h4>
         <p>
-          An all-day endurance race. Each day you must pass a quota of rival cars before the
-          clock runs out. Meet it and you race into the next day with a bigger quota; fall short
-          and the race is over.
+          An all-day endurance race. Pass 200 cars on day 1 and 300 on every day after, before
+          the day (about 3&frac12; minutes) runs out. Meet the quota and you race on into the
+          next day; fall short and the race is over. Last five days to earn the trophy.
         </p>
         <h4>Controls</h4>
         <table>
@@ -56,12 +56,13 @@ import { createLonghaulGame, type LonghaulGame, type LonghaulSnapshot } from './
           <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd> / <kbd>A</kbd> <kbd>D</kbd></td><td>Steer</td></tr>
           <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Start / retry; pause while racing</td></tr>
           <tr><td><kbd>P</kbd></td><td>Pause / resume</td></tr>
+          <tr><td><kbd>N</kbd></td><td>Music on / off (engine and ambience stay)</td></tr>
         </table>
         <h4>The day</h4>
         <p>
-          Dawn, daylight, a snow squall (less grip, the car slides out of bends), dusk, night
-          (only tail-lights are visible), fog (you see a few car lengths ahead) and the dark hour
-          before dawn. The bar on the dashboard shows where you are in the day.
+          Morning sun, a snowy stretch (less grip: the car slides out of bends), dusk, night (only
+          tail-lights show), fog (you see a few car lengths ahead) and dawn. The dashboard bar shows
+          where you are in the day; a beep every second warns that time is running out.
         </p>
         <h4>Traffic and scoring</h4>
         <p>
@@ -235,6 +236,12 @@ export class LonghaulComponent implements AfterViewInit, OnDestroy {
       ev.preventDefault();
       const muted = this.game?.toggleMute() ?? false;
       console.info(`Audio ${muted ? 'muted' : 'unmuted'}`);
+      return;
+    }
+    if (ev.key === 'n' || ev.key === 'N') {
+      ev.preventDefault();
+      const on = this.game?.toggleMusic() ?? true;
+      console.info(`Music ${on ? 'on' : 'off'}`);
       return;
     }
     if (ev.key === 'Escape') {

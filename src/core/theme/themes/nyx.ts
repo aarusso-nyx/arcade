@@ -31,14 +31,9 @@ export const NYX_LONGHAUL_PHASES: Readonly<Record<LonghaulPhaseId, LonghaulPhase
     rumbleA: '#3a3d47', rumbleB: '#1e2a3a', lane: '#4a4e5a', fog: '#0b0f1c', celestial: '#e9eefc',
   },
   fog: {
-    skyTop: '#7f8896', skyBottom: '#a9b0ba', mountains: '#a2a9b3', hills: '#9aa2a8',
-    grassA: '#5f6f62', grassB: '#5a6a5d', roadA: '#6a6c72', roadB: '#66686e',
-    rumbleA: '#b9bcc2', rumbleB: '#7f8fa3', lane: '#c4c7cc', fog: '#a9b0ba', celestial: '#d0d4da',
-  },
-  predawn: {
-    skyTop: '#0c1030', skyBottom: '#4a3a6b', mountains: '#1c1a35', hills: '#161a26',
-    grassA: '#1d2e22', grassB: '#1a291e', roadA: '#2c2d35', roadB: '#292a32',
-    rumbleA: '#8a8d99', rumbleB: '#3a4f7a', lane: '#9da1ad', fog: '#3b3358', celestial: '#c9cff0',
+    skyTop: '#2c3240', skyBottom: '#5a6272', mountains: '#4c5464', hills: '#454c5a',
+    grassA: '#26302a', grassB: '#232c27', roadA: '#3a3c44', roadB: '#373940',
+    rumbleA: '#7d828c', rumbleB: '#4a5a74', lane: '#8a8f99', fog: '#5a6272', celestial: '#c0c6d0',
   },
 };
 

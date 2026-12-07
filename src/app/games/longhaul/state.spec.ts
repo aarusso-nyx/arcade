@@ -1,6 +1,8 @@
 import { DEFAULT_CONFIG, PHASES, playerZOffset, quotaForDay, type LonghaulConfig } from './config';
 import {
   createInitialState,
+  hasTrophy,
+  rivalSpeedRange,
   phaseAt,
   phaseEffects,
   playerZ,
@@ -202,5 +204,48 @@ describe('Long Haul state', () => {
     expect(phaseAt(fog.start - 0.0001).k).toBeGreaterThan(0.9);
     expect(phaseEffects(phaseAt(fog.start + 0.05)).visibility).toBe(fog.visibility);
     expect(playerZOffset(DEFAULT_CONFIG)).toBeGreaterThan(0);
+  });
+
+  it('uses the original quotas: 200 on day 1, 300 on every later day', () => {
+    expect(quotaForDay(1, DEFAULT_CONFIG)).toBe(200);
+    expect(quotaForDay(2, DEFAULT_CONFIG)).toBe(300);
+    expect(quotaForDay(9, DEFAULT_CONFIG)).toBe(300);
+    expect(DEFAULT_CONFIG.dayLengthTicks / 60).toBe(210);
+  });
+
+  it('follows the documented phase order: day, snow, dusk, night, fog, dawn', () => {
+    expect(PHASES.map((p) => p.id)).toEqual(['day', 'snow', 'dusk', 'night', 'fog', 'dawn']);
+  });
+
+  it('beeps once a second near the end of the day while the quota is unmet', () => {
+    const s = racing();
+    s.dayTicks = DEFAULT_CONFIG.dayLengthTicks - DEFAULT_CONFIG.warningTicks - 1;
+    let beeps = 0;
+    for (let i = 0; i < DEFAULT_CONFIG.warningTicks - 1; i++) if (stepLonghaul(s, IDLE).timeWarning) beeps++;
+    expect(beeps).toBe(DEFAULT_CONFIG.warningTicks / 60);
+
+    const met = racing();
+    met.quotaMet = true;
+    met.dayTicks = DEFAULT_CONFIG.dayLengthTicks - 120;
+    let any = false;
+    for (let i = 0; i < 100; i++) any ||= stepLonghaul(met, IDLE).timeWarning;
+    expect(any).toBeFalse();
+  });
+
+  it('awards the trophy after five full days', () => {
+    const s = racing();
+    s.day = 5;
+    expect(hasTrophy(s)).toBeFalse();
+    s.day = 6;
+    expect(hasTrophy(s)).toBeTrue();
+  });
+
+  it('makes rivals faster on later days', () => {
+    const s = racing();
+    const [lo1, hi1] = rivalSpeedRange(s);
+    s.day = 4;
+    const [lo4, hi4] = rivalSpeedRange(s);
+    expect(lo4).toBeGreaterThan(lo1);
+    expect(hi4).toBeGreaterThan(hi1);
   });
 });

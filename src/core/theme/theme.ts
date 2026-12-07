@@ -104,7 +104,7 @@ export interface BricksPalette {
 }
 
 /** Day-cycle phases of the Long Haul endurance racer, in the order they occur. */
-export type LonghaulPhaseId = 'dawn' | 'day' | 'snow' | 'dusk' | 'night' | 'fog' | 'predawn';
+export type LonghaulPhaseId = 'day' | 'snow' | 'dusk' | 'night' | 'fog' | 'dawn';
 
 /**
  * Scenery colours for one Long Haul phase. Every value must be a 6-digit
