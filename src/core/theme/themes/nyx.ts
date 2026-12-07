@@ -1,4 +1,46 @@
-import type { Theme } from '../theme';
+import type { LonghaulPhaseColors, LonghaulPhaseId, Theme } from '../theme';
+
+/**
+ * Long Haul day-cycle scenery. Exported so the CRT theme can derive its
+ * phosphor version by luminance instead of hand-picking 90 greens.
+ */
+export const NYX_LONGHAUL_PHASES: Readonly<Record<LonghaulPhaseId, LonghaulPhaseColors>> = {
+  dawn: {
+    skyTop: '#2b2f6b', skyBottom: '#f29e6d', mountains: '#4b3f66', hills: '#3d4a52',
+    grassA: '#3f6b4a', grassB: '#38613f', roadA: '#5a5c66', roadB: '#565862',
+    rumbleA: '#e6ebf2', rumbleB: '#4eb0d9', lane: '#d9dde5', fog: '#d79a86', celestial: '#ffcf7a',
+  },
+  day: {
+    skyTop: '#2f7fd6', skyBottom: '#a8d8f5', mountains: '#5a7894', hills: '#3f7d55',
+    grassA: '#4caf50', grassB: '#43a047', roadA: '#6b6d76', roadB: '#666870',
+    rumbleA: '#f2f2f2', rumbleB: '#4eb0d9', lane: '#f5f5f5', fog: '#b5dcf3', celestial: '#fff4c2',
+  },
+  snow: {
+    skyTop: '#8fa3b8', skyBottom: '#dfe7ef', mountains: '#a9b8c9', hills: '#c9d4e0',
+    grassA: '#eef3f8', grassB: '#e0e8f0', roadA: '#7d838c', roadB: '#787e87',
+    rumbleA: '#ffffff', rumbleB: '#5d8ac9', lane: '#ffffff', fog: '#e6edf4', celestial: '#f7f9fc',
+  },
+  dusk: {
+    skyTop: '#3b1e5a', skyBottom: '#e85d4a', mountains: '#2e1f3d', hills: '#2b2a33',
+    grassA: '#3a4f2e', grassB: '#33472a', roadA: '#4a4652', roadB: '#46424e',
+    rumbleA: '#d8c7b8', rumbleB: '#8e5fb0', lane: '#e0d2c4', fog: '#b3524a', celestial: '#ff8a4c',
+  },
+  night: {
+    skyTop: '#05060d', skyBottom: '#121a33', mountains: '#0b1020', hills: '#080c14',
+    grassA: '#0b140e', grassB: '#09110c', roadA: '#15161b', roadB: '#131419',
+    rumbleA: '#3a3d47', rumbleB: '#1e2a3a', lane: '#4a4e5a', fog: '#0b0f1c', celestial: '#e9eefc',
+  },
+  fog: {
+    skyTop: '#7f8896', skyBottom: '#a9b0ba', mountains: '#a2a9b3', hills: '#9aa2a8',
+    grassA: '#5f6f62', grassB: '#5a6a5d', roadA: '#6a6c72', roadB: '#66686e',
+    rumbleA: '#b9bcc2', rumbleB: '#7f8fa3', lane: '#c4c7cc', fog: '#a9b0ba', celestial: '#d0d4da',
+  },
+  predawn: {
+    skyTop: '#0c1030', skyBottom: '#4a3a6b', mountains: '#1c1a35', hills: '#161a26',
+    grassA: '#1d2e22', grassB: '#1a291e', roadA: '#2c2d35', roadB: '#292a32',
+    rumbleA: '#8a8d99', rumbleB: '#3a4f7a', lane: '#9da1ad', fog: '#3b3358', celestial: '#c9cff0',
+  },
+};
 
 /**
  * NYX default theme — matches the original in-canvas colours byte-exact.
@@ -126,6 +168,29 @@ export const NYX_THEME: Theme = {
       overlayBg: 'rgba(11,13,16,0.72)',
       overlayDanger: '#e35d6a',
       pauseAccent: '#4EB0D9',
+    },
+    longhaul: {
+      bg: '#0b0d10',
+      hudBg: '#14171c',
+      hudBorder: '#2a2f38',
+      hudFg: '#e6ebf2',
+      hudDim: '#7a8597',
+      hudValue: '#ffd24a',
+      hudWarn: '#e35d6a',
+      hudGood: '#5fb56b',
+      overlayBg: 'rgba(11,13,16,0.72)',
+      overlayFg: '#e6ebf2',
+      overlayDim: '#9aa4b5',
+      overlayDanger: '#e35d6a',
+      pauseAccent: '#4EB0D9',
+      player: '#4eb0d9',
+      playerTrim: '#e6ebf2',
+      rivals: ['#e35d6a', '#d4ad3a', '#5fb56b', '#b07cd9', '#f08a3c', '#4ecdc4', '#e6ebf2'],
+      tyre: '#111317',
+      taillight: '#ff4040',
+      headlight: 'rgba(255, 244, 210, 0.16)',
+      snow: 'rgba(255, 255, 255, 0.85)',
+      phases: NYX_LONGHAUL_PHASES,
     },
   },
 };

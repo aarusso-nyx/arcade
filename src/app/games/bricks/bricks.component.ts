@@ -37,7 +37,7 @@ import { createBricksGame, type BricksGame, type BricksSnapshot } from './game';
       <p class="hint">
         Arrows or A/D move &middot; Space launch/pause &middot; P pause &middot; Enter retry
         &middot; Esc pause/quit &middot; M mute &middot; H help &middot; C credits &middot; \\ fullscreen
-        &middot; 0-5 navigate
+        &middot; 0-6 navigate
       </p>
       <app-help-dialog [(open)]="helpOpen" title="Bricks">
         <h4>Goal</h4>
@@ -60,7 +60,7 @@ import { createBricksGame, type BricksGame, type BricksSnapshot } from './game';
         </p>
         <h4>Arcade-wide</h4>
         <table>
-          <tr><td><kbd>0</kbd>-<kbd>5</kbd></td><td>Home, Pac-Man, Tetris, Snake, Termo, Bricks</td></tr>
+          <tr><td><kbd>0</kbd>-<kbd>6</kbd></td><td>Home, Pac-Man, Tetris, Snake, Termo, Bricks, Long Haul</td></tr>
           <tr><td><kbd>\\</kbd></td><td>Toggle arcade mode</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>Pause; press again to quit to home</td></tr>
           <tr><td><kbd>M</kbd></td><td>Mute / unmute sound effects</td></tr>

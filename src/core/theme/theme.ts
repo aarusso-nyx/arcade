@@ -103,6 +103,56 @@ export interface BricksPalette {
   readonly pauseAccent: string;
 }
 
+/** Day-cycle phases of the Long Haul endurance racer, in the order they occur. */
+export type LonghaulPhaseId = 'dawn' | 'day' | 'snow' | 'dusk' | 'night' | 'fog' | 'predawn';
+
+/**
+ * Scenery colours for one Long Haul phase. Every value must be a 6-digit
+ * `#rrggbb` hex: the renderer interpolates between phases and blends towards
+ * `fog` with distance, which needs parseable RGB.
+ */
+export interface LonghaulPhaseColors {
+  readonly skyTop: string;
+  readonly skyBottom: string;
+  readonly mountains: string;
+  readonly hills: string;
+  readonly grassA: string;
+  readonly grassB: string;
+  readonly roadA: string;
+  readonly roadB: string;
+  readonly rumbleA: string;
+  readonly rumbleB: string;
+  readonly lane: string;
+  readonly fog: string;
+  /** Sun or moon disk (whether one is drawn is a gameplay property of the phase). */
+  readonly celestial: string;
+}
+
+export interface LonghaulPalette {
+  readonly bg: string;
+  readonly hudBg: string;
+  readonly hudBorder: string;
+  readonly hudFg: string;
+  readonly hudDim: string;
+  readonly hudValue: string;
+  readonly hudWarn: string;
+  readonly hudGood: string;
+  readonly overlayBg: string;
+  readonly overlayFg: string;
+  readonly overlayDim: string;
+  readonly overlayDanger: string;
+  readonly pauseAccent: string;
+  readonly player: string;
+  readonly playerTrim: string;
+  /** Rival body colours; a car's colour index is taken modulo this length. */
+  readonly rivals: readonly string[];
+  readonly tyre: string;
+  readonly taillight: string;
+  readonly headlight: string;
+  readonly snow: string;
+  readonly phases: Readonly<Record<LonghaulPhaseId, LonghaulPhaseColors>>;
+}
+
 export interface TermoPalette {
   readonly correct: string;
   readonly present: string;
@@ -124,6 +174,7 @@ export interface Theme {
     readonly pacman: PacmanPalette;
     readonly termo: TermoPalette;
     readonly bricks: BricksPalette;
+    readonly longhaul: LonghaulPalette;
   };
 }
 
